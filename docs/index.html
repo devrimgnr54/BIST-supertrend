@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>BIST 30 Tarayıcı</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e5edf8;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:auto;padding:22px 16px 50px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:25px;margin:0}.muted{color:#91a2ba;font-size:13px}.panel{background:#131f31;border:1px solid #25364d;border-radius:14px;padding:16px;margin:16px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#18273b;padding:12px;border-radius:10px}.stat b{font-size:24px;display:block}
+table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #26364b;font-size:13px}th{color:#9eb0c7}
+.wrap{overflow:auto}.pill{padding:4px 8px;border-radius:20px;background:#26364b;font-weight:700}.AL{color:#68e0a3}.SAT,.ALMA{color:#ff9d9d}.BEKLE{color:#f5d27b}.VERİ{color:#ffad72}
+button{background:#263b56;color:#fff;border:0;padding:9px 13px;border-radius:8px;font-weight:600}
+@media(max-width:560px){main{padding:16px 10px}.stats{grid-template-columns:repeat(3,1fr)}.stat b{font-size:20px}h1{font-size:21px}}
+</style></head><body><main>
+<div class="top"><div><h1>BIST 30 Tarayıcı</h1><div class="muted">Günlük trend + 4 saatlik sinyal</div></div><button onclick="load()">Yenile</button></div>
+<div class="panel"><div id="updated" class="muted">Veri yükleniyor…</div><div class="stats" style="margin-top:13px"><div class="stat"><span class="muted">AL adayı</span><b id="buys">—</b></div><div class="stat"><span class="muted">Taranan</span><b id="count">—</b></div><div class="stat"><span class="muted">Veri hatası</span><b id="errors">—</b></div></div></div>
+<div class="panel"><h2 style="font-size:18px;margin-top:0">En güçlü AL adayları</h2><div id="candidates" class="muted">Henüz rapor yok.</div></div>
+<div class="panel"><h2 style="font-size:18px;margin-top:0">Tüm hisseler</h2><div class="wrap"><table><thead><tr><th>Hisse</th><th>Sinyal</th><th>Son fiyat</th><th>ADX</th><th>CMF</th><th>4s mum</th><th>Açıklama</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<p class="muted">Eğitim ve araştırma amaçlıdır; yatırım tavsiyesi değildir. Yahoo Finance verisi gecikmeli/eksik olabilir. Mum kapanmadan sinyal oluşturulmaz. Veri hatasında AL sinyali verilmez.</p>
+</main><script>
+const fmt=v=>v==null?"—":Number(v).toLocaleString("tr-TR",{maximumFractionDigits:2});
+function card(r){return '<div style="padding:10px 0;border-bottom:1px solid #26364b"><b>'+r.symbol+'</b> · <span class="'+r.signal+'">'+r.signal+'</span><div class="muted">'+r.reason+'</div>'+(r.signal==="AL"?'<div>Giriş: '+fmt(r.entry_low)+' – '+fmt(r.entry_high)+' · Stop: '+fmt(r.stop)+' · Hedef: '+fmt(r.target)+'</div>':'')+'</div>'}
+async function load(){try{const r=await fetch('data/latest.json?ts='+Date.now());if(!r.ok)throw Error('Tarama raporu henüz oluşturulmadı.');const d=await r.json();document.getElementById('updated').textContent='Son tarama: '+new Date(d.generated_at).toLocaleString('tr-TR')+' · '+d.data_note;document.getElementById('buys').textContent=d.summary.buy_candidates;document.getElementById('count').textContent=d.summary.symbols;document.getElementById('errors').textContent=d.summary.data_errors;document.getElementById('candidates').innerHTML=d.candidates.length?d.candidates.map(card).join(''):'Geçerli AL sinyali yok. Sinyal koşulları oluşmadı veya veri yetersiz.';document.getElementById('rows').innerHTML=d.results.map(x=>'<tr><td><b>'+x.symbol+'</b></td><td class="'+x.signal+'">'+x.signal+'</td><td>'+fmt(x.close)+'</td><td>'+fmt(x.adx14)+'</td><td>'+fmt(x.cmf20)+'</td><td>'+(x.bar_time?new Date(x.bar_time).toLocaleString('tr-TR'):'—')+'</td><td>'+x.reason+'</td></tr>').join('')}catch(e){document.getElementById('updated').textContent=e.message}}
+load();
+</script></body></html>
